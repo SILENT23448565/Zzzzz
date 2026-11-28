@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXA Admin Panel</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body{background:#0b1120;color:#e2e8f0;font-family:system-ui,sans-serif}
+  .card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:18px}
+  .btn{background:linear-gradient(135deg,#3b82f6,#8b5cf6);padding:10px 18px;border-radius:10px;font-weight:600;transition:.2s;color:#fff;border:none;cursor:pointer}
+  .btn:hover{opacity:.9;transform:translateY(-1px)}
+  .inp{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px 14px;width:100%;color:#e2e8f0;outline:none}
+  .inp:focus{border-color:#3b82f6}
+  .tab{cursor:pointer;padding:10px 16px;border-radius:10px;font-weight:600;transition:.2s}
+  .tab.active{background:#3b82f6}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;padding:8px;color:#94a3b8;border-bottom:1px solid #334155}
+  td{padding:8px;border-bottom:1px solid #1e293b;vertical-align:top}
+  tr:hover td{background:#0f172a}
+</style>
+</head>
+<body class="min-h-screen p-6">
+<div class="max-w-7xl mx-auto">
+
+  <!-- LOGIN -->
+  <div id="loginView" class="max-w-md mx-auto mt-24 card">
+    <h1 class="text-2xl font-bold mb-1">🎬 NEXA Admin</h1>
+    <p class="text-sm text-slate-400 mb-6">Web Admin Panel</p>
+    <input id="pw" class="inp mb-3" type="password" placeholder="Admin password">
+    <button onclick="login()" class="btn w-full">Sign In</button>
+    <p id="loginErr" class="text-red-400 text-sm mt-3 hidden"></p>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashView" class="hidden">
+    <div class="flex items-center justify-between mb-6">
+      <h1 class="text-2xl font-bold">🎬 NEXA Admin Panel</h1>
+      <button onclick="logout()" class="text-sm text-slate-400 hover:text-white">Logout</button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div class="card"><p class="text-slate-400 text-sm">👥 Total Users</p>
+        <p id="statUsers" class="text-3xl font-bold mt-1">—</p></div>
+      <div class="card"><p class="text-slate-400 text-sm">🎬 Total Videos</p>
+        <p id="statVideos" class="text-3xl font-bold mt-1">—</p></div>
+      <div class="card"><p class="text-slate-400 text-sm">👁 Total Views</p>
+        <p id="statViews" class="text-3xl font-bold mt-1">—</p></div>
+    </div>
+
+    <div class="flex gap-2 mb-4">
+      <div class="tab active" data-tab="videos" onclick="switchTab('videos')">🎬 Videos</div>
+      <div class="tab" data-tab="users" onclick="switchTab('users')">👥 Users</div>
+      <div class="tab" data-tab="broadcast" onclick="switchTab('broadcast')">📣 Broadcast</div>
+    </div>
+
+    <div id="tab-videos" class="card">
+      <input id="vSearch" class="inp mb-3" placeholder="Search videos..." oninput="renderVideos()">
+      <div class="overflow-x-auto"><table id="videoTable">
+        <thead><tr><th>ID</th><th>Name</th><th>Views</th><th>Uploaded</th><th>Actions</th></tr></thead>
+        <tbody></tbody></table></div>
+    </div>
+
+    <div id="tab-users" class="card hidden">
+      <input id="uSearch" class="inp mb-3" placeholder="Search users..." oninput="renderUsers()">
+      <div class="overflow-x-auto"><table id="userTable">
+        <thead><tr><th>ID</th><th>Username</th><th>Name</th><th>Views</th><th>Joined</th></tr></thead>
+        <tbody></tbody></table></div>
+    </div>
+
+    <div id="tab-broadcast" class="card hidden">
+      <p class="text-slate-400 text-sm mb-2">Send to all users (HTML allowed)</p>
+      <textarea id="bMsg" class="inp mb-3" rows="5" placeholder="Message..."></textarea>
+      <button onclick="broadcast()" class="btn">📣 Send Broadcast</button>
+      <p id="bResult" class="text-sm mt-3"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+let TOKEN = localStorage.getItem("nexa_token") || "";
+let state = { videos: [], users: [] };
+const $ = id => document.getElementById(id);
+const fmtDate = ms => ms ? new Date(ms).toLocaleString() : "—";
+
+async function api(path, opts={}){
+  opts.headers = Object.assign({"Content-Type":"application/json"},
+    opts.headers || {}, TOKEN ? {"Authorization":"Bearer "+TOKEN} : {});
+  const r = await fetch(path, opts);
+  const j = await r.json().catch(()=>({ok:false}));
+  if(r.status===401){ logout(); throw new Error("unauthorized"); }
+  return j;
+}
+
+async function login(){
+  const pw = $("pw").value.trim();
+  if(!pw){ showErr("Enter password"); return; }
+  try{
+    const j = await fetch("/api/admin/login",{
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({password:pw})
+    }).then(r=>r.json());
+    if(!j.ok){ showErr(j.error||"Login failed"); return; }
+    TOKEN = j.token; localStorage.setItem("nexa_token", TOKEN);
+    showDashboard();
+  }catch(e){ showErr("Network error"); }
+}
+function showErr(m){ const e=$("loginErr"); e.textContent=m; e.classList.remove("hidden"); }
+function logout(){ TOKEN=""; localStorage.removeItem("nexa_token");
+  $("dashView").classList.add("hidden"); $("loginView").classList.remove("hidden"); }
+
+async function showDashboard(){
+  $("loginView").classList.add("hidden"); $("dashView").classList.remove("hidden");
+  await Promise.all([loadStats(), loadVideos(), loadUsers()]);
+}
+
+async function loadStats(){
+  try{ const j = await api("/api/admin/stats");
+       if(j.ok){ $("statUsers").textContent=j.stats.users;
+                 $("statVideos").textContent=j.stats.videos;
+                 $("statViews").textContent=j.stats.views; } }catch(e){}
+}
+async function loadVideos(){
+  try{ const j = await api("/api/admin/videos");
+       if(j.ok){ state.videos=j.videos; renderVideos(); } }catch(e){}
+}
+async function loadUsers(){
+  try{ const j = await api("/api/admin/users");
+       if(j.ok){ state.users=j.users; renderUsers(); } }catch(e){}
+}
+
+function renderVideos(){
+  const q = ($("vSearch").value||"").toLowerCase();
+  const tb = $("videoTable").querySelector("tbody");
+  const rows = state.videos.filter(v =>
+    !q || v.id.toLowerCase().includes(q) || (v.file_name||"").toLowerCase().includes(q)
+       || (v.caption||"").toLowerCase().includes(q));
+  tb.innerHTML = rows.map(v => `
+    <tr>
+      <td class="text-xs font-mono">${v.id}</td>
+      <td>${escapeHtml(v.file_name||v.caption||"—")}</td>
+      <td>${v.views}</td>
+      <td class="text-xs">${fmtDate(v.upload_date)}</td>
+      <td>
+        ${v.deep_link?`<a href="${v.deep_link}" target="_blank" class="text-blue-400">Open</a>`:""}
+        <button class="text-red-400 ml-3" onclick="delVideo('${v.id}')">Delete</button>
+      </td>
+    </tr>`).join("") || `<tr><td colspan="5" class="text-center text-slate-500 py-4">No videos</td></tr>`;
+}
+function renderUsers(){
+  const q = ($("uSearch").value||"").toLowerCase();
+  const tb = $("userTable").querySelector("tbody");
+  const rows = state.users.filter(u =>
+    !q || u.id.includes(q) || (u.username||"").toLowerCase().includes(q)
+       || (u.first_name||"").toLowerCase().includes(q));
+  tb.innerHTML = rows.map(u => `
+    <tr>
+      <td class="text-xs font-mono">${u.id}</td>
+      <td>${u.username ? "@"+escapeHtml(u.username) : "—"}</td>
+      <td>${escapeHtml(u.first_name||"—")}</td>
+      <td>${u.views}</td>
+      <td class="text-xs">${fmtDate(u.registered_at)}</td>
+    </tr>`).join("") || `<tr><td colspan="5" class="text-center text-slate-500 py-4">No users</td></tr>`;
+}
+function switchTab(name){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.tab===name));
+  ["videos","users","broadcast"].forEach(t => $("tab-"+t).classList.toggle("hidden", t!==name));
+}
+async function delVideo(id){
+  if(!confirm("Delete video "+id+"?")) return;
+  try{ const j = await api("/api/admin/delete_video", {method:"POST", body:JSON.stringify({id})});
+       if(j.ok){ await Promise.all([loadStats(), loadVideos()]); }
+       else alert(j.error||"Delete failed"); }catch(e){}
+}
+async function broadcast(){
+  const message = $("bMsg").value.trim();
+  if(!message) return;
+  if(!confirm("Send to ALL users?")) return;
+  $("bResult").textContent = "Sending...";
+  try{ const j = await api("/api/admin/broadcast",
+                           {method:"POST", body:JSON.stringify({message})});
+       $("bResult").textContent = j.ok
+         ? `✅ Sent: ${j.sent} / ${j.total} (failed: ${j.failed})`
+         : `❌ ${j.error||"failed"}`; }catch(e){ $("bResult").textContent="Network error"; }
+}
+function escapeHtml(s){ return String(s||"").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+if(TOKEN){ showDashboard(); }
+$("pw")?.addEventListener("keydown", e => { if(e.key==="Enter") login(); });
+</script>
+</body>
+</html>
