@@ -3,217 +3,233 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NEXA Premium Admin</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<title>FX_VIDEO Premium Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   tailwind.config = {
     darkMode: 'class',
     theme: {
       extend: {
-        fontFamily: { sans: ['Inter', 'sans-serif'] },
-        colors: {
-          brand: { 500: '#6366f1', 600: '#4f46e5' }
-        }
+        fontFamily: { sans: ['Outfit', 'sans-serif'] },
+        colors: { brand: { 500: '#8b5cf6', 600: '#7c3aed' }, dark: { 900: '#0f172a', 800: '#1e293b' } }
       }
     }
   }
 </script>
 <style>
-  /* Smooth Transitions */
-  * { transition: background-color 0.3s, border-color 0.3s, color 0.3s; }
-  
-  /* Glassmorphism Effect */
+  * { transition: all 0.3s ease; }
   .glass-panel {
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
   }
   .dark .glass-panel {
-    background: rgba(15, 23, 42, 0.7);
+    background: rgba(15, 23, 42, 0.6);
     border: 1px solid rgba(255, 255, 255, 0.05);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   }
+  .neon-text { text-shadow: 0 0 10px rgba(139, 92, 246, 0.5); }
+  .btn-glow { box-shadow: 0 0 15px rgba(139, 92, 246, 0.5); }
+  .btn-glow:hover { box-shadow: 0 0 25px rgba(139, 92, 246, 0.8); }
+  
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-thumb { background: #8b5cf6; border-radius: 10px; }
 
-  /* Custom Scrollbar */
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: #64748b; border-radius: 10px; }
+  @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+  .animate-float { animation: float 6s ease-in-out infinite; }
   
-  /* Animations */
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-  .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
-  
-  /* Input Focus */
-  input:focus, textarea:focus { outline: none; box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.5); }
-  
-  /* Toast */
-  #toast { transform: translateY(100px); opacity: 0; transition: all 0.3s ease; }
-  #toast.show { transform: translateY(0); opacity: 1; }
+  .tab-active { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: white; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4); }
+  .tab-inactive { background: transparent; color: #94a3b8; }
+  .tab-inactive:hover { background: rgba(139, 92, 246, 0.1); color: #8b5cf6; }
 </style>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 dark:bg-[#0b1120] dark:text-slate-200 font-sans selection:bg-brand-500 selection:text-white">
+<body class="min-h-screen bg-slate-50 text-slate-800 dark:bg-dark-900 dark:text-slate-200 font-sans selection:bg-brand-500 selection:text-white overflow-x-hidden">
 
-<!-- Background Decor -->
+<!-- Decor -->
 <div class="fixed inset-0 overflow-hidden pointer-events-none z-[-1]">
-  <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-brand-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 dark:opacity-10"></div>
-  <div class="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 dark:opacity-10"></div>
+  <div class="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-brand-500 rounded-full mix-blend-multiply filter blur-[100px] opacity-20 dark:opacity-20 animate-float"></div>
+  <div class="absolute bottom-[-10%] right-[-10%] w-[400px] h-[400px] bg-blue-500 rounded-full mix-blend-multiply filter blur-[100px] opacity-20 dark:opacity-10 animate-float" style="animation-delay: 2s"></div>
 </div>
 
-<div class="max-w-7xl mx-auto px-4 py-6 md:p-10">
+<div class="max-w-7xl mx-auto px-4 py-8 md:p-12">
 
-  <!-- LOGIN VIEW -->
-  <div id="loginView" class="max-w-md mx-auto mt-20 glass-panel rounded-3xl p-8 animate-fade-in shadow-2xl relative overflow-hidden">
-    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand-500 to-purple-500"></div>
+  <!-- LOGIN -->
+  <div id="loginView" class="max-w-md mx-auto mt-16 glass-panel rounded-3xl p-8 relative overflow-hidden shadow-2xl">
+    <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-brand-500 via-purple-400 to-blue-500"></div>
     <div class="text-center mb-8">
-      <div class="w-16 h-16 bg-gradient-to-br from-brand-500 to-purple-600 rounded-2xl mx-auto flex items-center justify-center text-3xl shadow-lg shadow-brand-500/30 mb-4">🎬</div>
-      <h1 class="text-2xl font-bold tracking-tight">NEXA Admin</h1>
-      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Enter your password to continue</p>
+      <div class="w-20 h-20 bg-gradient-to-br from-brand-500 to-purple-700 rounded-2xl mx-auto flex items-center justify-center text-4xl shadow-lg shadow-brand-500/40 mb-4 animate-float">🎬</div>
+      <h1 class="text-3xl font-bold tracking-tight neon-text text-brand-500">FX_VIDEO</h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">Premium Admin Dashboard</p>
     </div>
-    <input id="pw" class="w-full bg-white/50 dark:bg-black/20 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-3 mb-4 text-sm focus:border-brand-500 dark:focus:border-brand-500 transition-colors" type="password" placeholder="••••••••">
-    <button onclick="login()" class="w-full bg-gradient-to-r from-brand-500 to-purple-600 hover:from-brand-600 hover:to-purple-700 text-white font-semibold py-3 rounded-xl shadow-lg shadow-brand-500/30 transition-transform active:scale-95">Sign In</button>
-    <p id="loginErr" class="text-red-500 text-sm mt-3 text-center hidden"></p>
+    <input id="pw" class="w-full bg-white/50 dark:bg-black/30 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-4 mb-5 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/50 outline-none" type="password" placeholder="Enter Admin Password">
+    <button onclick="login()" class="w-full bg-gradient-to-r from-brand-500 to-purple-600 hover:from-brand-600 hover:to-purple-700 text-white font-bold py-4 rounded-xl btn-glow transition-all active:scale-95 flex justify-center items-center gap-2">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path></svg>
+      Secure Login
+    </button>
+    <p id="loginErr" class="text-red-500 text-sm mt-4 text-center font-medium hidden"></p>
   </div>
 
-  <!-- DASHBOARD VIEW -->
-  <div id="dashView" class="hidden animate-fade-in">
+  <!-- DASHBOARD -->
+  <div id="dashView" class="hidden">
     
-    <!-- Topbar -->
-    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 bg-gradient-to-br from-brand-500 to-purple-600 rounded-xl flex items-center justify-center text-xl shadow-lg shadow-brand-500/30 text-white">🎬</div>
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 bg-gradient-to-br from-brand-500 to-purple-700 rounded-xl flex items-center justify-center text-2xl shadow-lg shadow-brand-500/30 text-white">🎬</div>
         <div>
-          <h1 class="text-xl md:text-2xl font-bold tracking-tight">Dashboard</h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Manage your video bot</p>
+          <h1 class="text-2xl md:text-3xl font-bold tracking-tight">Admin Panel</h1>
+          <p class="text-sm text-brand-500 font-medium">Manage your premium video bot</p>
         </div>
       </div>
-      
-      <div class="flex items-center gap-2 self-end md:self-auto">
-        <!-- Theme Toggle -->
-        <button onclick="toggleTheme()" class="p-2 rounded-xl glass-panel text-slate-600 dark:text-slate-300 hover:text-brand-500 transition-colors" title="Toggle Theme">
+      <div class="flex items-center gap-3 self-end md:self-auto">
+        <button onclick="toggleTheme()" class="p-3 rounded-xl glass-panel hover:bg-brand-500/10 transition-colors" title="Toggle Theme">
           <svg id="themeIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
         </button>
-        <!-- Logout -->
-        <button onclick="logout()" class="px-4 py-2 rounded-xl glass-panel text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-500 transition-colors flex items-center gap-2">
+        <button onclick="logout()" class="px-5 py-3 rounded-xl glass-panel text-sm font-semibold hover:bg-red-500/10 hover:text-red-500 transition-colors flex items-center gap-2">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
           Logout
         </button>
       </div>
     </header>
 
-    <!-- Stats Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 mb-8">
-      <div class="glass-panel rounded-2xl p-6 relative overflow-hidden group">
-        <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-          <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 20 20"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"></path></svg>
+    <!-- Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10">
+      <div class="glass-panel rounded-3xl p-6 relative overflow-hidden group border-t border-t-white/20 dark:border-t-white/5">
+        <div class="absolute -right-6 -top-6 text-brand-500/10 group-hover:text-brand-500/20 transition-colors">
+          <svg class="w-32 h-32" fill="currentColor" viewBox="0 0 20 20"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"></path></svg>
         </div>
-        <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Total Users</p>
-        <p id="statUsers" class="text-4xl font-bold mt-2 text-slate-800 dark:text-white">—</p>
+        <p class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Users</p>
+        <p id="statUsers" class="text-5xl font-bold mt-2 text-slate-800 dark:text-white">0</p>
       </div>
-
-      <div class="glass-panel rounded-2xl p-6 relative overflow-hidden group">
-        <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity text-brand-500">
-          <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14.553 7.106A1 1 0 0014 8v4a1 1 0 00.553.894l2 1A1 1 0 0018 13V7a1 1 0 00-1.447-.894l-2 1z"></path></svg>
+      <div class="glass-panel rounded-3xl p-6 relative overflow-hidden group border-t border-t-white/20 dark:border-t-white/5">
+        <div class="absolute -right-6 -top-6 text-blue-500/10 group-hover:text-blue-500/20 transition-colors">
+          <svg class="w-32 h-32" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14.553 7.106A1 1 0 0014 8v4a1 1 0 00.553.894l2 1A1 1 0 0018 13V7a1 1 0 00-1.447-.894l-2 1z"></path></svg>
         </div>
-        <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Total Videos</p>
-        <p id="statVideos" class="text-4xl font-bold mt-2 text-slate-800 dark:text-white">—</p>
+        <p class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Videos</p>
+        <p id="statVideos" class="text-5xl font-bold mt-2 text-slate-800 dark:text-white">0</p>
       </div>
-
-      <div class="glass-panel rounded-2xl p-6 relative overflow-hidden group">
-        <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity text-green-500">
-          <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 20 20"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"></path><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"></path></svg>
+      <div class="glass-panel rounded-3xl p-6 relative overflow-hidden group border-t border-t-white/20 dark:border-t-white/5">
+        <div class="absolute -right-6 -top-6 text-green-500/10 group-hover:text-green-500/20 transition-colors">
+          <svg class="w-32 h-32" fill="currentColor" viewBox="0 0 20 20"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"></path><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"></path></svg>
         </div>
-        <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Total Views</p>
-        <p id="statViews" class="text-4xl font-bold mt-2 text-slate-800 dark:text-white">—</p>
+        <p class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Views</p>
+        <p id="statViews" class="text-5xl font-bold mt-2 text-slate-800 dark:text-white">0</p>
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <div class="flex gap-2 mb-6 overflow-x-auto pb-2 scrollbar-hide">
-      <button class="tab-btn active px-5 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all" data-tab="videos" onclick="switchTab('videos')">🎬 Videos</button>
-      <button class="tab-btn px-5 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all" data-tab="users" onclick="switchTab('users')">👥 Users</button>
-      <button class="tab-btn px-5 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all" data-tab="broadcast" onclick="switchTab('broadcast')">📣 Broadcast</button>
+    <!-- Tabs -->
+    <div class="flex gap-2 mb-8 bg-slate-100/50 dark:bg-black/20 p-1.5 rounded-2xl w-fit mx-auto md:mx-0 backdrop-blur-md">
+      <button class="tab-btn tab-active px-6 py-2.5 rounded-xl font-semibold text-sm" data-tab="videos" onclick="switchTab('videos')">🎬 Videos</button>
+      <button class="tab-btn tab-inactive px-6 py-2.5 rounded-xl font-semibold text-sm" data-tab="users" onclick="switchTab('users')">👥 Users</button>
+      <button class="tab-btn tab-inactive px-6 py-2.5 rounded-xl font-semibold text-sm" data-tab="broadcast" onclick="switchTab('broadcast')">📣 Broadcast</button>
     </div>
 
-    <!-- Tab Content: Videos -->
-    <div id="tab-videos" class="glass-panel rounded-2xl p-4 md:p-6">
-      <div class="relative mb-4">
-        <svg class="w-5 h-5 absolute left-3 top-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-        <input id="vSearch" class="w-full bg-white/50 dark:bg-black/20 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:border-brand-500 dark:focus:border-brand-500" placeholder="Search videos by ID or name..." oninput="renderVideos()">
+    <!-- Videos Tab -->
+    <div id="tab-videos" class="glass-panel rounded-3xl p-6">
+      <div class="relative mb-6">
+        <svg class="w-5 h-5 absolute left-4 top-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        <input id="vSearch" class="w-full bg-slate-100/50 dark:bg-black/30 border border-transparent focus:border-brand-500 rounded-xl pl-12 pr-4 py-3 text-sm outline-none" placeholder="Search videos..." oninput="renderVideos()">
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
-          <thead class="text-xs text-slate-500 dark:text-slate-400 uppercase bg-slate-50 dark:bg-black/20 rounded-lg">
+          <thead class="text-xs text-slate-500 dark:text-slate-400 uppercase bg-slate-100 dark:bg-black/30">
             <tr>
-              <th class="px-4 py-3 rounded-l-lg">ID</th>
-              <th class="px-4 py-3">Name</th>
-              <th class="px-4 py-3 text-center">Views</th>
-              <th class="px-4 py-3">Uploaded</th>
-              <th class="px-4 py-3 rounded-r-lg text-right">Actions</th>
+              <th class="px-5 py-4 rounded-l-xl">ID</th>
+              <th class="px-5 py-4">Name</th>
+              <th class="px-5 py-4 text-center">Views</th>
+              <th class="px-5 py-4">Uploaded</th>
+              <th class="px-5 py-4 rounded-r-xl text-right">Actions</th>
             </tr>
           </thead>
-          <tbody id="videoTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/50"></tbody>
+          <tbody id="videoTableBody" class="divide-y divide-slate-200/50 dark:divide-slate-800/50"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- Tab Content: Users -->
-    <div id="tab-users" class="glass-panel rounded-2xl p-4 md:p-6 hidden">
-      <div class="relative mb-4">
-        <svg class="w-5 h-5 absolute left-3 top-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-        <input id="uSearch" class="w-full bg-white/50 dark:bg-black/20 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:border-brand-500 dark:focus:border-brand-500" placeholder="Search users by ID or username..." oninput="renderUsers()">
+    <!-- Users Tab -->
+    <div id="tab-users" class="glass-panel rounded-3xl p-6 hidden">
+      <div class="relative mb-6">
+        <svg class="w-5 h-5 absolute left-4 top-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        <input id="uSearch" class="w-full bg-slate-100/50 dark:bg-black/30 border border-transparent focus:border-brand-500 rounded-xl pl-12 pr-4 py-3 text-sm outline-none" placeholder="Search users..." oninput="renderUsers()">
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
-          <thead class="text-xs text-slate-500 dark:text-slate-400 uppercase bg-slate-50 dark:bg-black/20 rounded-lg">
+          <thead class="text-xs text-slate-500 dark:text-slate-400 uppercase bg-slate-100 dark:bg-black/30">
             <tr>
-              <th class="px-4 py-3 rounded-l-lg">User ID</th>
-              <th class="px-4 py-3">Username</th>
-              <th class="px-4 py-3">Name</th>
-              <th class="px-4 py-3 text-center">Views</th>
-              <th class="px-4 py-3 rounded-r-lg">Joined</th>
+              <th class="px-5 py-4 rounded-l-xl">User ID</th>
+              <th class="px-5 py-4">Username</th>
+              <th class="px-5 py-4">Name</th>
+              <th class="px-5 py-4 text-center">Views</th>
+              <th class="px-5 py-4 rounded-r-xl">Joined</th>
             </tr>
           </thead>
-          <tbody id="userTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/50"></tbody>
+          <tbody id="userTableBody" class="divide-y divide-slate-200/50 dark:divide-slate-800/50"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- Tab Content: Broadcast -->
-    <div id="tab-broadcast" class="glass-panel rounded-2xl p-4 md:p-6 hidden">
-      <div class="max-w-2xl mx-auto">
-        <div class="text-center mb-6">
-          <div class="w-12 h-12 bg-brand-500/10 text-brand-500 rounded-full flex items-center justify-center mx-auto mb-3">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
+    <!-- Broadcast Tab (NEW FEATURES) -->
+    <div id="tab-broadcast" class="glass-panel rounded-3xl p-6 md:p-8 hidden">
+      <div class="max-w-3xl mx-auto">
+        <div class="text-center mb-8">
+          <div class="w-16 h-16 bg-gradient-to-br from-brand-500/20 to-purple-500/20 text-brand-500 rounded-full flex items-center justify-center mx-auto mb-4 border border-brand-500/30">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
           </div>
-          <h2 class="text-lg font-bold">Send Broadcast Message</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">This message will be sent to all registered users.</p>
+          <h2 class="text-2xl font-bold">Premium Broadcast</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">Send rich media and inline buttons to all users.</p>
         </div>
-        <textarea id="bMsg" class="w-full bg-white/50 dark:bg-black/20 border border-slate-200 dark:border-slate-700 rounded-xl p-4 text-sm mb-4 focus:border-brand-500 dark:focus:border-brand-500" rows="6" placeholder="Type your message here (HTML allowed)..."></textarea>
-        <button onclick="broadcast()" id="bBtn" class="w-full bg-gradient-to-r from-brand-500 to-purple-600 hover:from-brand-600 hover:to-purple-700 text-white font-semibold py-3 rounded-xl shadow-lg shadow-brand-500/30 transition-transform active:scale-95 flex justify-center items-center gap-2">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
-          Send Broadcast
-        </button>
+        
+        <div class="space-y-5">
+          <!-- Photo URL -->
+          <div>
+            <label class="block text-sm font-semibold mb-2 text-slate-700 dark:text-slate-300">Photo URL (Optional)</label>
+            <input id="bPhoto" type="url" class="w-full bg-slate-100/50 dark:bg-black/30 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-sm focus:border-brand-500 outline-none" placeholder="https://example.com/image.jpg">
+          </div>
+
+          <!-- Message -->
+          <div>
+            <label class="block text-sm font-semibold mb-2 text-slate-700 dark:text-slate-300">Message (HTML Allowed)</label>
+            <textarea id="bMsg" class="w-full bg-slate-100/50 dark:bg-black/30 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-sm focus:border-brand-500 outline-none" rows="5" placeholder="Type your premium message here..."></textarea>
+          </div>
+
+          <!-- Inline Button Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 p-5 bg-slate-50 dark:bg-black/20 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div>
+              <label class="block text-xs font-semibold mb-2 text-slate-500 uppercase">Button Text</label>
+              <input id="bBtnText" type="text" class="w-full bg-white dark:bg-dark-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:border-brand-500 outline-none" placeholder="e.g. Join Channel">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-2 text-slate-500 uppercase">Button URL</label>
+              <input id="bBtnUrl" type="url" class="w-full bg-white dark:bg-dark-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:border-brand-500 outline-none" placeholder="https://t.me/yourchannel">
+            </div>
+          </div>
+
+          <!-- Send Button -->
+          <button onclick="broadcast()" id="bBtn" class="w-full bg-gradient-to-r from-brand-500 to-purple-600 hover:from-brand-600 hover:to-purple-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-brand-500/30 btn-glow transition-transform active:scale-95 flex justify-center items-center gap-2 mt-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+            Send Premium Broadcast
+          </button>
+        </div>
       </div>
     </div>
-
   </div>
 </div>
 
-<!-- Toast Notification -->
-<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 glass-panel px-6 py-3 rounded-xl shadow-2xl flex items-center gap-3">
-  <div id="toastIcon" class="w-2 h-2 rounded-full bg-green-500"></div>
-  <span id="toastMsg" class="text-sm font-medium">Success</span>
+<!-- Toast -->
+<div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 glass-panel px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-3 border-l-4 border-l-brand-500">
+  <div id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-brand-500 animate-pulse"></div>
+  <span id="toastMsg" class="text-sm font-bold">Success</span>
 </div>
 
 <script>
-  // Config & State
-  let TOKEN = localStorage.getItem("nexa_token") || "";
+  let TOKEN = localStorage.getItem("fx_token") || "";
   let state = { videos: [], users: [] };
   const $ = id => document.getElementById(id);
 
-  // Theme Management
+  // Theme
   if (localStorage.theme === 'light' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches)) {
     document.documentElement.classList.remove('dark');
   } else {
@@ -224,16 +240,15 @@
     localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
   }
 
-  // Utilities
   const fmtDate = ms => ms ? new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : "—";
   const escapeHtml = s => String(s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
   function showToast(msg, type = "success") {
     const t = $("toast");
     $("toastMsg").textContent = msg;
-    $("toastIcon").className = `w-2 h-2 rounded-full ${type === 'success' ? 'bg-green-500' : 'bg-red-500'}`;
-    t.classList.add("show");
-    setTimeout(() => t.classList.remove("show"), 3000);
+    $("toastIcon").className = `w-2.5 h-2.5 rounded-full ${type === 'success' ? 'bg-green-500' : 'bg-red-500'}`;
+    t.style.transform = "translate(-50%, 0)"; t.style.opacity = "1";
+    setTimeout(() => { t.style.transform = "translate(-50%, 100px)"; t.style.opacity = "0"; }, 3000);
   }
 
   async function api(path, opts={}) {
@@ -244,116 +259,73 @@
     return j;
   }
 
-  // Auth
   async function login() {
     const pw = $("pw").value.trim();
-    if(!pw) { showErr("Enter password"); return; }
+    if(!pw) return;
     try {
-      const j = await fetch("/api/admin/login", {
-        method:"POST", headers:{"Content-Type":"application/json"},
-        body: JSON.stringify({password:pw})
-      }).then(r=>r.json());
-      
-      if(!j.ok) { showErr(j.error || "Login failed"); return; }
-      TOKEN = j.token; localStorage.setItem("nexa_token", TOKEN);
+      const j = await fetch("/api/admin/login", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({password:pw}) }).then(r=>r.json());
+      if(!j.ok) { $("loginErr").textContent = j.error; $("loginErr").classList.remove("hidden"); return; }
+      TOKEN = j.token; localStorage.setItem("fx_token", TOKEN);
       showDashboard();
-    } catch(e) { showErr("Network error. Try again."); }
+    } catch(e) { $("loginErr").textContent = "Network Error"; $("loginErr").classList.remove("hidden"); }
   }
   
-  function showErr(m) { const e = $("loginErr"); e.textContent = m; e.classList.remove("hidden"); }
-  
-  function logout() { 
-    TOKEN = ""; localStorage.removeItem("nexa_token");
-    $("dashView").classList.add("hidden"); 
-    $("loginView").classList.remove("hidden"); 
-    $("loginErr").classList.add("hidden");
-  }
+  function logout() { TOKEN = ""; localStorage.removeItem("fx_token"); $("dashView").classList.add("hidden"); $("loginView").classList.remove("hidden"); }
 
-  // UI Logic
   function switchTab(name) {
     document.querySelectorAll(".tab-btn").forEach(t => {
       const isActive = t.dataset.tab === name;
-      t.classList.toggle("active", isActive);
-      // Tailwind active classes
-      if(isActive) t.classList.add("bg-white", "dark:bg-slate-800", "shadow-sm", "text-brand-600", "dark:text-brand-400");
-      else t.classList.remove("bg-white", "dark:bg-slate-800", "shadow-sm", "text-brand-600", "dark:text-brand-400");
+      t.className = `tab-btn px-6 py-2.5 rounded-xl font-semibold text-sm ${isActive ? 'tab-active' : 'tab-inactive'}`;
     });
-    ["videos","users","broadcast"].forEach(t => {
-      const el = $("tab-"+t);
-      if(t === name) el.classList.remove("hidden");
-      else el.classList.add("hidden");
-    });
+    ["videos","users","broadcast"].forEach(t => $("tab-"+t).classList.toggle("hidden", t!==name));
   }
 
   async function showDashboard() {
-    $("loginView").classList.add("hidden"); 
-    $("dashView").classList.remove("hidden");
+    $("loginView").classList.add("hidden"); $("dashView").classList.remove("hidden");
     switchTab('videos');
     await Promise.all([loadStats(), loadVideos(), loadUsers()]);
   }
 
-  // Data Fetching
   async function loadStats() {
     try {
       const j = await api("/api/admin/stats");
       if(j.ok) {
-        animateValue("statUsers", j.stats.users);
-        animateValue("statVideos", j.stats.videos);
-        animateValue("statViews", j.stats.views);
+        animateValue("statUsers", j.stats.users); animateValue("statVideos", j.stats.videos); animateValue("statViews", j.stats.views);
       }
     } catch(e) {}
   }
-
-  async function loadVideos() {
-    try {
-      const j = await api("/api/admin/videos");
-      if(j.ok) { state.videos = j.videos; renderVideos(); }
-    } catch(e) {}
-  }
-
-  async function loadUsers() {
-    try {
-      const j = await api("/api/admin/users");
-      if(j.ok) { state.users = j.users; renderUsers(); }
-    } catch(e) {}
-  }
-
-  // Animation for Numbers
   function animateValue(id, end) {
-    const obj = $(id);
-    let startTimestamp = null;
-    const duration = 1000;
+    const obj = $(id); let startTimestamp = null; const duration = 1000;
     const step = (timestamp) => {
       if (!startTimestamp) startTimestamp = timestamp;
       const progress = Math.min((timestamp - startTimestamp) / duration, 1);
       obj.innerHTML = Math.floor(progress * end);
-      if (progress < 1) { window.requestAnimationFrame(step); }
+      if (progress < 1) window.requestAnimationFrame(step);
     };
     window.requestAnimationFrame(step);
   }
 
-  // Renderers
+  async function loadVideos() {
+    try { const j = await api("/api/admin/videos"); if(j.ok) { state.videos = j.videos; renderVideos(); } } catch(e) {}
+  }
+  async function loadUsers() {
+    try { const j = await api("/api/admin/users"); if(j.ok) { state.users = j.users; renderUsers(); } } catch(e) {}
+  }
+
   function renderVideos() {
     const q = ($("vSearch").value||"").toLowerCase();
     const tb = $("videoTableBody");
-    const rows = state.videos.filter(v => 
-      !q || v.id.toLowerCase().includes(q) || (v.file_name||"").toLowerCase().includes(q) || (v.caption||"").toLowerCase().includes(q)
-    );
-
-    if(rows.length === 0) {
-      tb.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-500">No videos found</td></tr>`;
-      return;
-    }
-
+    const rows = state.videos.filter(v => !q || v.id.toLowerCase().includes(q) || (v.file_name||"").toLowerCase().includes(q));
+    if(rows.length === 0) { tb.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-500">No videos</td></tr>`; return; }
     tb.innerHTML = rows.map(v => `
-      <tr class="hover:bg-slate-50 dark:hover:bg-white/5 group">
-        <td class="px-4 py-4 font-mono text-xs text-slate-500">${v.id}</td>
-        <td class="px-4 py-4 font-medium">${escapeHtml(v.file_name||v.caption||"—")}</td>
-        <td class="px-4 py-4 text-center"><span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400">${v.views}</span></td>
-        <td class="px-4 py-4 text-xs text-slate-500">${fmtDate(v.upload_date)}</td>
-        <td class="px-4 py-4 text-right flex justify-end gap-3">
-          ${v.deep_link ? `<a href="${v.deep_link}" target="_blank" class="text-slate-400 hover:text-brand-500 transition-colors" title="Open Link"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg></a>` : ""}
-          <button onclick="delVideo('${v.id}')" class="text-slate-400 hover:text-red-500 transition-colors" title="Delete"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>
+      <tr class="hover:bg-slate-100 dark:hover:bg-white/5">
+        <td class="px-5 py-4 font-mono text-xs text-slate-500">${v.id}</td>
+        <td class="px-5 py-4 font-medium">${escapeHtml(v.file_name||"—")}</td>
+        <td class="px-5 py-4 text-center"><span class="px-2.5 py-1 rounded-md text-xs font-bold bg-brand-500/10 text-brand-500">${v.views}</span></td>
+        <td class="px-5 py-4 text-xs text-slate-500">${fmtDate(v.upload_date)}</td>
+        <td class="px-5 py-4 text-right flex justify-end gap-3">
+          ${v.deep_link ? `<a href="${v.deep_link}" target="_blank" class="text-slate-400 hover:text-brand-500"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg></a>` : ""}
+          <button onclick="delVideo('${v.id}')" class="text-slate-400 hover:text-red-500"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>
         </td>
       </tr>`).join("");
   }
@@ -361,68 +333,52 @@
   function renderUsers() {
     const q = ($("uSearch").value||"").toLowerCase();
     const tb = $("userTableBody");
-    const rows = state.users.filter(u => 
-      !q || u.id.includes(q) || (u.username||"").toLowerCase().includes(q) || (u.first_name||"").toLowerCase().includes(q)
-    );
-
-    if(rows.length === 0) {
-      tb.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-500">No users found</td></tr>`;
-      return;
-    }
-
+    const rows = state.users.filter(u => !q || u.id.includes(q) || (u.username||"").toLowerCase().includes(q));
+    if(rows.length === 0) { tb.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-500">No users</td></tr>`; return; }
     tb.innerHTML = rows.map(u => `
-      <tr class="hover:bg-slate-50 dark:hover:bg-white/5">
-        <td class="px-4 py-4 font-mono text-xs text-slate-500">${u.id}</td>
-        <td class="px-4 py-4 font-medium text-brand-500">${u.username ? "@"+escapeHtml(u.username) : "—"}</td>
-        <td class="px-4 py-4">${escapeHtml(u.first_name||"—")}</td>
-        <td class="px-4 py-4 text-center"><span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-50 dark:bg-green-500/10 text-green-600 dark:text-green-400">${u.views}</span></td>
-        <td class="px-4 py-4 text-xs text-slate-500">${fmtDate(u.registered_at)}</td>
+      <tr class="hover:bg-slate-100 dark:hover:bg-white/5">
+        <td class="px-5 py-4 font-mono text-xs text-slate-500">${u.id}</td>
+        <td class="px-5 py-4 font-medium text-brand-500">${u.username ? "@"+escapeHtml(u.username) : "—"}</td>
+        <td class="px-5 py-4">${escapeHtml(u.first_name||"—")}</td>
+        <td class="px-5 py-4 text-center"><span class="px-2.5 py-1 rounded-md text-xs font-bold bg-green-500/10 text-green-500">${u.views}</span></td>
+        <td class="px-5 py-4 text-xs text-slate-500">${fmtDate(u.registered_at)}</td>
       </tr>`).join("");
   }
 
-  // Actions
   async function delVideo(id) {
-    if(!confirm(`Are you sure you want to delete video ${id}?`)) return;
-    try {
-      const j = await api("/api/admin/delete_video", { method:"POST", body:JSON.stringify({id}) });
-      if(j.ok) {
-        showToast("Video deleted successfully");
-        await Promise.all([loadStats(), loadVideos()]);
-      } else {
-        showToast(j.error||"Delete failed", "error");
-      }
+    if(!confirm("Delete this video?")) return;
+    try { const j = await api("/api/admin/delete_video", { method:"POST", body:JSON.stringify({id}) });
+      if(j.ok) { showToast("Video deleted"); await Promise.all([loadStats(), loadVideos()]); }
+      else showToast("Failed", "error");
     } catch(e) {}
   }
 
   async function broadcast() {
     const message = $("bMsg").value.trim();
-    if(!message) return showToast("Message cannot be empty", "error");
-    if(!confirm("Send this message to ALL users?")) return;
+    if(!message) return showToast("Message required", "error");
     
-    const btn = $("bBtn");
-    const originalText = btn.innerHTML;
+    const payload = {
+      message,
+      photo_url: $("bPhoto").value.trim(),
+      btn_text: $("bBtnText").value.trim(),
+      btn_url: $("bBtnUrl").value.trim()
+    };
+
+    if(!confirm("Send premium broadcast to ALL users?")) return;
+    
+    const btn = $("bBtn"); const orig = btn.innerHTML;
     btn.innerHTML = `<svg class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Sending...`;
     btn.disabled = true;
 
     try {
-      const j = await api("/api/admin/broadcast", { method:"POST", body:JSON.stringify({message}) });
-      if(j.ok) {
-        showToast(`Broadcast sent! Success: ${j.sent}, Failed: ${j.failed}`);
-        $("bMsg").value = "";
-      } else {
-        showToast(j.error||"Broadcast failed", "error");
-      }
-    } catch(e) {
-      showToast("Network error during broadcast", "error");
-    } finally {
-      btn.innerHTML = originalText;
-      btn.disabled = false;
-    }
+      const j = await api("/api/admin/broadcast", { method:"POST", body:JSON.stringify(payload) });
+      if(j.ok) { showToast(`Sent: ${j.sent} / Failed: ${j.failed}`); $("bMsg").value=""; $("bPhoto").value=""; $("bBtnText").value=""; $("bBtnUrl").value=""; }
+      else showToast(j.error, "error");
+    } catch(e) { showToast("Network Error", "error"); } finally { btn.innerHTML = orig; btn.disabled = false; }
   }
 
-  // Init
   if(TOKEN) showDashboard();
   $("pw")?.addEventListener("keydown", e => { if(e.key === "Enter") login(); });
 </script>
 </body>
-          </html>
+  </html>
