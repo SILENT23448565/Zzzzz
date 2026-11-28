@@ -11,8 +11,9 @@ import firebase_admin
 from firebase_admin import credentials, db
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  CONFIG
+#  CONFIG (Environment Variables & Hardcoded Fallbacks)
 # ═══════════════════════════════════════════════════════════════════════════
+# আপনার বট টোকেন এখানে এড করা হলো
 BOT_TOKEN      = os.environ.get("BOT_TOKEN", "9032640585:AAFdQie8jPNWAx70DL5Ukt02hBXIYQD8zWk").strip()
 BOT_USERNAME   = os.environ.get("BOT_USERNAME", "FX_VIDEO_FX_BOT").strip().lstrip("@")
 CHANNEL_ID     = os.environ.get("CHANNEL_ID", "-1003995216795").strip()
@@ -40,7 +41,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 logger = logging.getLogger("fx_video")
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  FIREBASE
+#  FIREBASE INIT
 # ═══════════════════════════════════════════════════════════════════════════
 _fb_ready = False
 
@@ -120,7 +121,7 @@ def edit_message_text(chat_id, mid, text, reply_markup=None):
     return tg_call("editMessageText", p)
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  KEYBOARDS (Browse Videos সরিয়ে দেওয়া হয়েছে)
+#  KEYBOARDS
 # ═══════════════════════════════════════════════════════════════════════════
 MAIN_MENU = {"inline_keyboard": [
     [{"text": "👤 My Profile",    "callback_data": "profile"}],
@@ -212,7 +213,6 @@ def handle_start(chat_id, uid, payload, username, first_name):
         handle_video_open(chat_id, uid, payload[4:])
         return
     
-    # প্রিমিয়াম ওয়েলকাম মেসেজ
     caption = (
         f"✨ <b>Welcome to FX_VIDEO</b> ✨\n\n"
         f"👋 Hello <b>{esc(first_name or 'there')}</b>!\n\n"
@@ -425,7 +425,7 @@ def process_update(update):
     elif cmd == "/help": handle_help(cid)
 
 # ═══════════════════════════════════════════════════════════════════════════
-#  WEB ADMIN API
+#  WEB ADMIN API (Auth & Endpoints)
 # ═══════════════════════════════════════════════════════════════════════════
 def _sign(msg): return hmac.new(SESSION_SECRET.encode(), msg.encode(), hashlib.sha256).hexdigest()
 
@@ -485,15 +485,36 @@ def admin_delete_video(body):
         return 200, {"ok": True}
     except Exception as e: return 500, {"ok": False, "error": str(e)}
 
+# আপডেট করা ব্রডকাস্ট ফাংশন (ছবি ও বাটন সাপোর্টসহ)
 def admin_broadcast(body):
     msg = body.get("message","").strip()
-    if not msg: return 400, {"ok": False, "error": "empty"}
+    if not msg: return 400, {"ok": False, "error": "empty message"}
+    
+    photo_url = body.get("photo_url", "").strip()
+    btn_text = body.get("btn_text", "").strip()
+    btn_url = body.get("btn_url", "").strip()
+
     try: users = db.reference("users").get() or {}
     except Exception as e: return 500, {"ok": False, "error": str(e)}
+    
     sent = failed = 0
     for uid in users.keys():
-        if tg_call("sendMessage", {"chat_id": int(uid), "text": msg, "parse_mode": "HTML"}).get("ok"): sent += 1
+        reply_markup = None
+        if btn_text and btn_url:
+            reply_markup = {"inline_keyboard": [[{"text": btn_text, "url": btn_url}]]}
+        
+        if photo_url:
+            payload = {"chat_id": int(uid), "photo": photo_url, "caption": msg, "parse_mode": "HTML"}
+            if reply_markup: payload["reply_markup"] = reply_markup
+            r = tg_call("sendPhoto", payload)
+        else:
+            payload = {"chat_id": int(uid), "text": msg, "parse_mode": "HTML"}
+            if reply_markup: payload["reply_markup"] = reply_markup
+            r = tg_call("sendMessage", payload)
+            
+        if r.get("ok"): sent += 1
         else: failed += 1
+        
     return 200, {"ok": True, "sent": sent, "failed": failed, "total": len(users)}
 
 # ═══════════════════════════════════════════════════════════════════════════
