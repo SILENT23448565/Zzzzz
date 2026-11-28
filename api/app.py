@@ -13,7 +13,6 @@ from firebase_admin import credentials, db
 # ═══════════════════════════════════════════════════════════════════════════
 #  CONFIG (Environment Variables & Hardcoded Fallbacks)
 # ═══════════════════════════════════════════════════════════════════════════
-# আপনার বট টোকেন এখানে এড করা হলো
 BOT_TOKEN      = os.environ.get("BOT_TOKEN", "9032640585:AAFdQie8jPNWAx70DL5Ukt02hBXIYQD8zWk").strip()
 BOT_USERNAME   = os.environ.get("BOT_USERNAME", "FX_VIDEO_FX_BOT").strip().lstrip("@")
 CHANNEL_ID     = os.environ.get("CHANNEL_ID", "-1003995216795").strip()
@@ -485,6 +484,20 @@ def admin_delete_video(body):
         return 200, {"ok": True}
     except Exception as e: return 500, {"ok": False, "error": str(e)}
 
+def admin_edit_video(body):
+    vid = body.get("id","").strip()
+    new_name = body.get("name","").strip()
+    if not vid or not new_name: 
+        return 400, {"ok": False, "error": "Missing ID or Name"}
+    try:
+        ref = db.reference(f"videos/{vid}")
+        if not ref.get(): 
+            return 404, {"ok": False, "error": "Video not found"}
+        ref.update({"file_name": new_name, "caption": new_name})
+        return 200, {"ok": True}
+    except Exception as e: 
+        return 500, {"ok": False, "error": str(e)}
+
 # আপডেট করা ব্রডকাস্ট ফাংশন (ছবি ও বাটন সাপোর্টসহ)
 def admin_broadcast(body):
     msg = body.get("message","").strip()
@@ -587,6 +600,7 @@ class handler(BaseHTTPRequestHandler):
                 if not init_firebase(): self._send(500, {"ok": False, "error": "firebase init failed"}); return
                 if not self._auth(): self._send(401, {"ok": False, "error": "unauthorized"}); return
                 if path == "/api/admin/delete_video": self._send(*admin_delete_video(body))
+                elif path == "/api/admin/edit_video": self._send(*admin_edit_video(body))
                 elif path == "/api/admin/broadcast":  self._send(*admin_broadcast(body))
                 else: self._send(404, {"ok": False})
                 return
