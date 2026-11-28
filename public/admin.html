@@ -1,193 +1,428 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NEXA Admin Panel</title>
+<title>NEXA Premium Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Inter', 'sans-serif'] },
+        colors: {
+          brand: { 500: '#6366f1', 600: '#4f46e5' }
+        }
+      }
+    }
+  }
+</script>
 <style>
-  body{background:#0b1120;color:#e2e8f0;font-family:system-ui,sans-serif}
-  .card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:18px}
-  .btn{background:linear-gradient(135deg,#3b82f6,#8b5cf6);padding:10px 18px;border-radius:10px;font-weight:600;transition:.2s;color:#fff;border:none;cursor:pointer}
-  .btn:hover{opacity:.9;transform:translateY(-1px)}
-  .inp{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px 14px;width:100%;color:#e2e8f0;outline:none}
-  .inp:focus{border-color:#3b82f6}
-  .tab{cursor:pointer;padding:10px 16px;border-radius:10px;font-weight:600;transition:.2s}
-  .tab.active{background:#3b82f6}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th{text-align:left;padding:8px;color:#94a3b8;border-bottom:1px solid #334155}
-  td{padding:8px;border-bottom:1px solid #1e293b;vertical-align:top}
-  tr:hover td{background:#0f172a}
+  /* Smooth Transitions */
+  * { transition: background-color 0.3s, border-color 0.3s, color 0.3s; }
+  
+  /* Glassmorphism Effect */
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .dark .glass-panel {
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #64748b; border-radius: 10px; }
+  
+  /* Animations */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+  
+  /* Input Focus */
+  input:focus, textarea:focus { outline: none; box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.5); }
+  
+  /* Toast */
+  #toast { transform: translateY(100px); opacity: 0; transition: all 0.3s ease; }
+  #toast.show { transform: translateY(0); opacity: 1; }
 </style>
 </head>
-<body class="min-h-screen p-6">
-<div class="max-w-7xl mx-auto">
+<body class="min-h-screen bg-slate-50 text-slate-800 dark:bg-[#0b1120] dark:text-slate-200 font-sans selection:bg-brand-500 selection:text-white">
 
-  <!-- LOGIN -->
-  <div id="loginView" class="max-w-md mx-auto mt-24 card">
-    <h1 class="text-2xl font-bold mb-1">🎬 NEXA Admin</h1>
-    <p class="text-sm text-slate-400 mb-6">Web Admin Panel</p>
-    <input id="pw" class="inp mb-3" type="password" placeholder="Admin password">
-    <button onclick="login()" class="btn w-full">Sign In</button>
-    <p id="loginErr" class="text-red-400 text-sm mt-3 hidden"></p>
+<!-- Background Decor -->
+<div class="fixed inset-0 overflow-hidden pointer-events-none z-[-1]">
+  <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-brand-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 dark:opacity-10"></div>
+  <div class="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 dark:opacity-10"></div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 py-6 md:p-10">
+
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="max-w-md mx-auto mt-20 glass-panel rounded-3xl p-8 animate-fade-in shadow-2xl relative overflow-hidden">
+    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand-500 to-purple-500"></div>
+    <div class="text-center mb-8">
+      <div class="w-16 h-16 bg-gradient-to-br from-brand-500 to-purple-600 rounded-2xl mx-auto flex items-center justify-center text-3xl shadow-lg shadow-brand-500/30 mb-4">🎬</div>
+      <h1 class="text-2xl font-bold tracking-tight">NEXA Admin</h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Enter your password to continue</p>
+    </div>
+    <input id="pw" class="w-full bg-white/50 dark:bg-black/20 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-3 mb-4 text-sm focus:border-brand-500 dark:focus:border-brand-500 transition-colors" type="password" placeholder="••••••••">
+    <button onclick="login()" class="w-full bg-gradient-to-r from-brand-500 to-purple-600 hover:from-brand-600 hover:to-purple-700 text-white font-semibold py-3 rounded-xl shadow-lg shadow-brand-500/30 transition-transform active:scale-95">Sign In</button>
+    <p id="loginErr" class="text-red-500 text-sm mt-3 text-center hidden"></p>
   </div>
 
-  <!-- DASHBOARD -->
-  <div id="dashView" class="hidden">
-    <div class="flex items-center justify-between mb-6">
-      <h1 class="text-2xl font-bold">🎬 NEXA Admin Panel</h1>
-      <button onclick="logout()" class="text-sm text-slate-400 hover:text-white">Logout</button>
+  <!-- DASHBOARD VIEW -->
+  <div id="dashView" class="hidden animate-fade-in">
+    
+    <!-- Topbar -->
+    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-gradient-to-br from-brand-500 to-purple-600 rounded-xl flex items-center justify-center text-xl shadow-lg shadow-brand-500/30 text-white">🎬</div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-bold tracking-tight">Dashboard</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Manage your video bot</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-2 self-end md:self-auto">
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" class="p-2 rounded-xl glass-panel text-slate-600 dark:text-slate-300 hover:text-brand-500 transition-colors" title="Toggle Theme">
+          <svg id="themeIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+        </button>
+        <!-- Logout -->
+        <button onclick="logout()" class="px-4 py-2 rounded-xl glass-panel text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-500 transition-colors flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 mb-8">
+      <div class="glass-panel rounded-2xl p-6 relative overflow-hidden group">
+        <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+          <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 20 20"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"></path></svg>
+        </div>
+        <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Total Users</p>
+        <p id="statUsers" class="text-4xl font-bold mt-2 text-slate-800 dark:text-white">—</p>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-6 relative overflow-hidden group">
+        <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity text-brand-500">
+          <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14.553 7.106A1 1 0 0014 8v4a1 1 0 00.553.894l2 1A1 1 0 0018 13V7a1 1 0 00-1.447-.894l-2 1z"></path></svg>
+        </div>
+        <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Total Videos</p>
+        <p id="statVideos" class="text-4xl font-bold mt-2 text-slate-800 dark:text-white">—</p>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-6 relative overflow-hidden group">
+        <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity text-green-500">
+          <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 20 20"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"></path><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"></path></svg>
+        </div>
+        <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Total Views</p>
+        <p id="statViews" class="text-4xl font-bold mt-2 text-slate-800 dark:text-white">—</p>
+      </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-      <div class="card"><p class="text-slate-400 text-sm">👥 Total Users</p>
-        <p id="statUsers" class="text-3xl font-bold mt-1">—</p></div>
-      <div class="card"><p class="text-slate-400 text-sm">🎬 Total Videos</p>
-        <p id="statVideos" class="text-3xl font-bold mt-1">—</p></div>
-      <div class="card"><p class="text-slate-400 text-sm">👁 Total Views</p>
-        <p id="statViews" class="text-3xl font-bold mt-1">—</p></div>
+    <!-- Navigation Tabs -->
+    <div class="flex gap-2 mb-6 overflow-x-auto pb-2 scrollbar-hide">
+      <button class="tab-btn active px-5 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all" data-tab="videos" onclick="switchTab('videos')">🎬 Videos</button>
+      <button class="tab-btn px-5 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all" data-tab="users" onclick="switchTab('users')">👥 Users</button>
+      <button class="tab-btn px-5 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all" data-tab="broadcast" onclick="switchTab('broadcast')">📣 Broadcast</button>
     </div>
 
-    <div class="flex gap-2 mb-4">
-      <div class="tab active" data-tab="videos" onclick="switchTab('videos')">🎬 Videos</div>
-      <div class="tab" data-tab="users" onclick="switchTab('users')">👥 Users</div>
-      <div class="tab" data-tab="broadcast" onclick="switchTab('broadcast')">📣 Broadcast</div>
+    <!-- Tab Content: Videos -->
+    <div id="tab-videos" class="glass-panel rounded-2xl p-4 md:p-6">
+      <div class="relative mb-4">
+        <svg class="w-5 h-5 absolute left-3 top-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        <input id="vSearch" class="w-full bg-white/50 dark:bg-black/20 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:border-brand-500 dark:focus:border-brand-500" placeholder="Search videos by ID or name..." oninput="renderVideos()">
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="text-xs text-slate-500 dark:text-slate-400 uppercase bg-slate-50 dark:bg-black/20 rounded-lg">
+            <tr>
+              <th class="px-4 py-3 rounded-l-lg">ID</th>
+              <th class="px-4 py-3">Name</th>
+              <th class="px-4 py-3 text-center">Views</th>
+              <th class="px-4 py-3">Uploaded</th>
+              <th class="px-4 py-3 rounded-r-lg text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="videoTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/50"></tbody>
+        </table>
+      </div>
     </div>
 
-    <div id="tab-videos" class="card">
-      <input id="vSearch" class="inp mb-3" placeholder="Search videos..." oninput="renderVideos()">
-      <div class="overflow-x-auto"><table id="videoTable">
-        <thead><tr><th>ID</th><th>Name</th><th>Views</th><th>Uploaded</th><th>Actions</th></tr></thead>
-        <tbody></tbody></table></div>
+    <!-- Tab Content: Users -->
+    <div id="tab-users" class="glass-panel rounded-2xl p-4 md:p-6 hidden">
+      <div class="relative mb-4">
+        <svg class="w-5 h-5 absolute left-3 top-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        <input id="uSearch" class="w-full bg-white/50 dark:bg-black/20 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:border-brand-500 dark:focus:border-brand-500" placeholder="Search users by ID or username..." oninput="renderUsers()">
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="text-xs text-slate-500 dark:text-slate-400 uppercase bg-slate-50 dark:bg-black/20 rounded-lg">
+            <tr>
+              <th class="px-4 py-3 rounded-l-lg">User ID</th>
+              <th class="px-4 py-3">Username</th>
+              <th class="px-4 py-3">Name</th>
+              <th class="px-4 py-3 text-center">Views</th>
+              <th class="px-4 py-3 rounded-r-lg">Joined</th>
+            </tr>
+          </thead>
+          <tbody id="userTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/50"></tbody>
+        </table>
+      </div>
     </div>
 
-    <div id="tab-users" class="card hidden">
-      <input id="uSearch" class="inp mb-3" placeholder="Search users..." oninput="renderUsers()">
-      <div class="overflow-x-auto"><table id="userTable">
-        <thead><tr><th>ID</th><th>Username</th><th>Name</th><th>Views</th><th>Joined</th></tr></thead>
-        <tbody></tbody></table></div>
+    <!-- Tab Content: Broadcast -->
+    <div id="tab-broadcast" class="glass-panel rounded-2xl p-4 md:p-6 hidden">
+      <div class="max-w-2xl mx-auto">
+        <div class="text-center mb-6">
+          <div class="w-12 h-12 bg-brand-500/10 text-brand-500 rounded-full flex items-center justify-center mx-auto mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
+          </div>
+          <h2 class="text-lg font-bold">Send Broadcast Message</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">This message will be sent to all registered users.</p>
+        </div>
+        <textarea id="bMsg" class="w-full bg-white/50 dark:bg-black/20 border border-slate-200 dark:border-slate-700 rounded-xl p-4 text-sm mb-4 focus:border-brand-500 dark:focus:border-brand-500" rows="6" placeholder="Type your message here (HTML allowed)..."></textarea>
+        <button onclick="broadcast()" id="bBtn" class="w-full bg-gradient-to-r from-brand-500 to-purple-600 hover:from-brand-600 hover:to-purple-700 text-white font-semibold py-3 rounded-xl shadow-lg shadow-brand-500/30 transition-transform active:scale-95 flex justify-center items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+          Send Broadcast
+        </button>
+      </div>
     </div>
 
-    <div id="tab-broadcast" class="card hidden">
-      <p class="text-slate-400 text-sm mb-2">Send to all users (HTML allowed)</p>
-      <textarea id="bMsg" class="inp mb-3" rows="5" placeholder="Message..."></textarea>
-      <button onclick="broadcast()" class="btn">📣 Send Broadcast</button>
-      <p id="bResult" class="text-sm mt-3"></p>
-    </div>
   </div>
 </div>
 
+<!-- Toast Notification -->
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 glass-panel px-6 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+  <div id="toastIcon" class="w-2 h-2 rounded-full bg-green-500"></div>
+  <span id="toastMsg" class="text-sm font-medium">Success</span>
+</div>
+
 <script>
-let TOKEN = localStorage.getItem("nexa_token") || "";
-let state = { videos: [], users: [] };
-const $ = id => document.getElementById(id);
-const fmtDate = ms => ms ? new Date(ms).toLocaleString() : "—";
+  // Config & State
+  let TOKEN = localStorage.getItem("nexa_token") || "";
+  let state = { videos: [], users: [] };
+  const $ = id => document.getElementById(id);
 
-async function api(path, opts={}){
-  opts.headers = Object.assign({"Content-Type":"application/json"},
-    opts.headers || {}, TOKEN ? {"Authorization":"Bearer "+TOKEN} : {});
-  const r = await fetch(path, opts);
-  const j = await r.json().catch(()=>({ok:false}));
-  if(r.status===401){ logout(); throw new Error("unauthorized"); }
-  return j;
-}
+  // Theme Management
+  if (localStorage.theme === 'light' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches)) {
+    document.documentElement.classList.remove('dark');
+  } else {
+    document.documentElement.classList.add('dark');
+  }
+  function toggleTheme() {
+    document.documentElement.classList.toggle('dark');
+    localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+  }
 
-async function login(){
-  const pw = $("pw").value.trim();
-  if(!pw){ showErr("Enter password"); return; }
-  try{
-    const j = await fetch("/api/admin/login",{
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({password:pw})
-    }).then(r=>r.json());
-    if(!j.ok){ showErr(j.error||"Login failed"); return; }
-    TOKEN = j.token; localStorage.setItem("nexa_token", TOKEN);
-    showDashboard();
-  }catch(e){ showErr("Network error"); }
-}
-function showErr(m){ const e=$("loginErr"); e.textContent=m; e.classList.remove("hidden"); }
-function logout(){ TOKEN=""; localStorage.removeItem("nexa_token");
-  $("dashView").classList.add("hidden"); $("loginView").classList.remove("hidden"); }
+  // Utilities
+  const fmtDate = ms => ms ? new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : "—";
+  const escapeHtml = s => String(s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-async function showDashboard(){
-  $("loginView").classList.add("hidden"); $("dashView").classList.remove("hidden");
-  await Promise.all([loadStats(), loadVideos(), loadUsers()]);
-}
+  function showToast(msg, type = "success") {
+    const t = $("toast");
+    $("toastMsg").textContent = msg;
+    $("toastIcon").className = `w-2 h-2 rounded-full ${type === 'success' ? 'bg-green-500' : 'bg-red-500'}`;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 3000);
+  }
 
-async function loadStats(){
-  try{ const j = await api("/api/admin/stats");
-       if(j.ok){ $("statUsers").textContent=j.stats.users;
-                 $("statVideos").textContent=j.stats.videos;
-                 $("statViews").textContent=j.stats.views; } }catch(e){}
-}
-async function loadVideos(){
-  try{ const j = await api("/api/admin/videos");
-       if(j.ok){ state.videos=j.videos; renderVideos(); } }catch(e){}
-}
-async function loadUsers(){
-  try{ const j = await api("/api/admin/users");
-       if(j.ok){ state.users=j.users; renderUsers(); } }catch(e){}
-}
+  async function api(path, opts={}) {
+    opts.headers = Object.assign({"Content-Type":"application/json"}, opts.headers || {}, TOKEN ? {"Authorization":"Bearer "+TOKEN} : {});
+    const r = await fetch(path, opts);
+    const j = await r.json().catch(()=>({ok:false}));
+    if(r.status === 401) { logout(); throw new Error("unauthorized"); }
+    return j;
+  }
 
-function renderVideos(){
-  const q = ($("vSearch").value||"").toLowerCase();
-  const tb = $("videoTable").querySelector("tbody");
-  const rows = state.videos.filter(v =>
-    !q || v.id.toLowerCase().includes(q) || (v.file_name||"").toLowerCase().includes(q)
-       || (v.caption||"").toLowerCase().includes(q));
-  tb.innerHTML = rows.map(v => `
-    <tr>
-      <td class="text-xs font-mono">${v.id}</td>
-      <td>${escapeHtml(v.file_name||v.caption||"—")}</td>
-      <td>${v.views}</td>
-      <td class="text-xs">${fmtDate(v.upload_date)}</td>
-      <td>
-        ${v.deep_link?`<a href="${v.deep_link}" target="_blank" class="text-blue-400">Open</a>`:""}
-        <button class="text-red-400 ml-3" onclick="delVideo('${v.id}')">Delete</button>
-      </td>
-    </tr>`).join("") || `<tr><td colspan="5" class="text-center text-slate-500 py-4">No videos</td></tr>`;
-}
-function renderUsers(){
-  const q = ($("uSearch").value||"").toLowerCase();
-  const tb = $("userTable").querySelector("tbody");
-  const rows = state.users.filter(u =>
-    !q || u.id.includes(q) || (u.username||"").toLowerCase().includes(q)
-       || (u.first_name||"").toLowerCase().includes(q));
-  tb.innerHTML = rows.map(u => `
-    <tr>
-      <td class="text-xs font-mono">${u.id}</td>
-      <td>${u.username ? "@"+escapeHtml(u.username) : "—"}</td>
-      <td>${escapeHtml(u.first_name||"—")}</td>
-      <td>${u.views}</td>
-      <td class="text-xs">${fmtDate(u.registered_at)}</td>
-    </tr>`).join("") || `<tr><td colspan="5" class="text-center text-slate-500 py-4">No users</td></tr>`;
-}
-function switchTab(name){
-  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.tab===name));
-  ["videos","users","broadcast"].forEach(t => $("tab-"+t).classList.toggle("hidden", t!==name));
-}
-async function delVideo(id){
-  if(!confirm("Delete video "+id+"?")) return;
-  try{ const j = await api("/api/admin/delete_video", {method:"POST", body:JSON.stringify({id})});
-       if(j.ok){ await Promise.all([loadStats(), loadVideos()]); }
-       else alert(j.error||"Delete failed"); }catch(e){}
-}
-async function broadcast(){
-  const message = $("bMsg").value.trim();
-  if(!message) return;
-  if(!confirm("Send to ALL users?")) return;
-  $("bResult").textContent = "Sending...";
-  try{ const j = await api("/api/admin/broadcast",
-                           {method:"POST", body:JSON.stringify({message})});
-       $("bResult").textContent = j.ok
-         ? `✅ Sent: ${j.sent} / ${j.total} (failed: ${j.failed})`
-         : `❌ ${j.error||"failed"}`; }catch(e){ $("bResult").textContent="Network error"; }
-}
-function escapeHtml(s){ return String(s||"").replace(/[&<>"']/g, c =>
-  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  // Auth
+  async function login() {
+    const pw = $("pw").value.trim();
+    if(!pw) { showErr("Enter password"); return; }
+    try {
+      const j = await fetch("/api/admin/login", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({password:pw})
+      }).then(r=>r.json());
+      
+      if(!j.ok) { showErr(j.error || "Login failed"); return; }
+      TOKEN = j.token; localStorage.setItem("nexa_token", TOKEN);
+      showDashboard();
+    } catch(e) { showErr("Network error. Try again."); }
+  }
+  
+  function showErr(m) { const e = $("loginErr"); e.textContent = m; e.classList.remove("hidden"); }
+  
+  function logout() { 
+    TOKEN = ""; localStorage.removeItem("nexa_token");
+    $("dashView").classList.add("hidden"); 
+    $("loginView").classList.remove("hidden"); 
+    $("loginErr").classList.add("hidden");
+  }
 
-if(TOKEN){ showDashboard(); }
-$("pw")?.addEventListener("keydown", e => { if(e.key==="Enter") login(); });
+  // UI Logic
+  function switchTab(name) {
+    document.querySelectorAll(".tab-btn").forEach(t => {
+      const isActive = t.dataset.tab === name;
+      t.classList.toggle("active", isActive);
+      // Tailwind active classes
+      if(isActive) t.classList.add("bg-white", "dark:bg-slate-800", "shadow-sm", "text-brand-600", "dark:text-brand-400");
+      else t.classList.remove("bg-white", "dark:bg-slate-800", "shadow-sm", "text-brand-600", "dark:text-brand-400");
+    });
+    ["videos","users","broadcast"].forEach(t => {
+      const el = $("tab-"+t);
+      if(t === name) el.classList.remove("hidden");
+      else el.classList.add("hidden");
+    });
+  }
+
+  async function showDashboard() {
+    $("loginView").classList.add("hidden"); 
+    $("dashView").classList.remove("hidden");
+    switchTab('videos');
+    await Promise.all([loadStats(), loadVideos(), loadUsers()]);
+  }
+
+  // Data Fetching
+  async function loadStats() {
+    try {
+      const j = await api("/api/admin/stats");
+      if(j.ok) {
+        animateValue("statUsers", j.stats.users);
+        animateValue("statVideos", j.stats.videos);
+        animateValue("statViews", j.stats.views);
+      }
+    } catch(e) {}
+  }
+
+  async function loadVideos() {
+    try {
+      const j = await api("/api/admin/videos");
+      if(j.ok) { state.videos = j.videos; renderVideos(); }
+    } catch(e) {}
+  }
+
+  async function loadUsers() {
+    try {
+      const j = await api("/api/admin/users");
+      if(j.ok) { state.users = j.users; renderUsers(); }
+    } catch(e) {}
+  }
+
+  // Animation for Numbers
+  function animateValue(id, end) {
+    const obj = $(id);
+    let startTimestamp = null;
+    const duration = 1000;
+    const step = (timestamp) => {
+      if (!startTimestamp) startTimestamp = timestamp;
+      const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+      obj.innerHTML = Math.floor(progress * end);
+      if (progress < 1) { window.requestAnimationFrame(step); }
+    };
+    window.requestAnimationFrame(step);
+  }
+
+  // Renderers
+  function renderVideos() {
+    const q = ($("vSearch").value||"").toLowerCase();
+    const tb = $("videoTableBody");
+    const rows = state.videos.filter(v => 
+      !q || v.id.toLowerCase().includes(q) || (v.file_name||"").toLowerCase().includes(q) || (v.caption||"").toLowerCase().includes(q)
+    );
+
+    if(rows.length === 0) {
+      tb.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-500">No videos found</td></tr>`;
+      return;
+    }
+
+    tb.innerHTML = rows.map(v => `
+      <tr class="hover:bg-slate-50 dark:hover:bg-white/5 group">
+        <td class="px-4 py-4 font-mono text-xs text-slate-500">${v.id}</td>
+        <td class="px-4 py-4 font-medium">${escapeHtml(v.file_name||v.caption||"—")}</td>
+        <td class="px-4 py-4 text-center"><span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400">${v.views}</span></td>
+        <td class="px-4 py-4 text-xs text-slate-500">${fmtDate(v.upload_date)}</td>
+        <td class="px-4 py-4 text-right flex justify-end gap-3">
+          ${v.deep_link ? `<a href="${v.deep_link}" target="_blank" class="text-slate-400 hover:text-brand-500 transition-colors" title="Open Link"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg></a>` : ""}
+          <button onclick="delVideo('${v.id}')" class="text-slate-400 hover:text-red-500 transition-colors" title="Delete"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>
+        </td>
+      </tr>`).join("");
+  }
+
+  function renderUsers() {
+    const q = ($("uSearch").value||"").toLowerCase();
+    const tb = $("userTableBody");
+    const rows = state.users.filter(u => 
+      !q || u.id.includes(q) || (u.username||"").toLowerCase().includes(q) || (u.first_name||"").toLowerCase().includes(q)
+    );
+
+    if(rows.length === 0) {
+      tb.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-500">No users found</td></tr>`;
+      return;
+    }
+
+    tb.innerHTML = rows.map(u => `
+      <tr class="hover:bg-slate-50 dark:hover:bg-white/5">
+        <td class="px-4 py-4 font-mono text-xs text-slate-500">${u.id}</td>
+        <td class="px-4 py-4 font-medium text-brand-500">${u.username ? "@"+escapeHtml(u.username) : "—"}</td>
+        <td class="px-4 py-4">${escapeHtml(u.first_name||"—")}</td>
+        <td class="px-4 py-4 text-center"><span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-50 dark:bg-green-500/10 text-green-600 dark:text-green-400">${u.views}</span></td>
+        <td class="px-4 py-4 text-xs text-slate-500">${fmtDate(u.registered_at)}</td>
+      </tr>`).join("");
+  }
+
+  // Actions
+  async function delVideo(id) {
+    if(!confirm(`Are you sure you want to delete video ${id}?`)) return;
+    try {
+      const j = await api("/api/admin/delete_video", { method:"POST", body:JSON.stringify({id}) });
+      if(j.ok) {
+        showToast("Video deleted successfully");
+        await Promise.all([loadStats(), loadVideos()]);
+      } else {
+        showToast(j.error||"Delete failed", "error");
+      }
+    } catch(e) {}
+  }
+
+  async function broadcast() {
+    const message = $("bMsg").value.trim();
+    if(!message) return showToast("Message cannot be empty", "error");
+    if(!confirm("Send this message to ALL users?")) return;
+    
+    const btn = $("bBtn");
+    const originalText = btn.innerHTML;
+    btn.innerHTML = `<svg class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Sending...`;
+    btn.disabled = true;
+
+    try {
+      const j = await api("/api/admin/broadcast", { method:"POST", body:JSON.stringify({message}) });
+      if(j.ok) {
+        showToast(`Broadcast sent! Success: ${j.sent}, Failed: ${j.failed}`);
+        $("bMsg").value = "";
+      } else {
+        showToast(j.error||"Broadcast failed", "error");
+      }
+    } catch(e) {
+      showToast("Network error during broadcast", "error");
+    } finally {
+      btn.innerHTML = originalText;
+      btn.disabled = false;
+    }
+  }
+
+  // Init
+  if(TOKEN) showDashboard();
+  $("pw")?.addEventListener("keydown", e => { if(e.key === "Enter") login(); });
 </script>
 </body>
-</html>
+          </html>
