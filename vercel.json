@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "api/app.py": { "maxDuration": 10, "memory": 1024 }
+  },
+  "rewrites": [
+    { "source": "/admin", "destination": "/public/admin.html" }
+  ]
+}
